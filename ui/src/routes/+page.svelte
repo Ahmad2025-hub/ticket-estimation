@@ -6,7 +6,7 @@
 	import { Label } from '$lib/components/ui/label/index';
 	import { Input } from '$lib/components/ui/input/index';
 
-	import Ticket from '$lib/components/Ticket.svelte';
+	import Ticket from '$lib/components/ticket.svelte';
 
 	import { toast } from 'svelte-sonner';
 

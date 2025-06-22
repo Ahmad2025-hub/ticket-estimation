@@ -2,15 +2,16 @@
 	import { Input } from '$lib/components/ui/input';
 	import { Label } from '$lib/components/ui/label';
 	import { Button } from '$lib/components/ui/button';
-	import { Separator } from '$lib/components/ui/separator';
 	import * as Collapsible from '$lib/components/ui/collapsible';
 	import { buttonVariants } from '$lib/components/ui/button';
-	import * as Chart from '$lib/components/ui/chart';
-	import { BarChart } from 'layerchart';
+	import * as Chart from '$lib/components/ui/chart/index';
+	import { BarChart, Tooltip } from 'layerchart';
 
 	import type { PageProps } from './$types';
 	import { toast } from 'svelte-sonner';
 	import { TICKET_ESTIMATION_OPTIONS } from '$lib/model/ticket';
+	import { slide } from 'svelte/transition';
+	import Separator from '$lib/components/ui/separator/separator.svelte';
 
 	let { data, form }: PageProps = $props();
 
@@ -19,6 +20,10 @@
 			toast.error(form?.error);
 		}
 	});
+
+	let collapsible = $state(
+		Object.fromEntries(data?.results.map((r) => [r.ticket_id, false]) ?? [])
+	);
 
 	type ChartData = Record<
 		string,
@@ -33,6 +38,7 @@
 			value[result.ticket_id] = Object.keys(TICKET_ESTIMATION_OPTIONS).map((opt) => {
 				const option = Number.parseInt(opt);
 				return {
+					key: 'option',
 					option,
 					amount: result.estimates.filter((est) => est.option === option).length
 				};
@@ -42,13 +48,9 @@
 	});
 
 	const chartConfig = {
-		desktop: {
-			label: 'Desktop',
+		option: {
+			label: 'Votes',
 			color: '#2563eb'
-		},
-		mobile: {
-			label: 'Mobile',
-			color: '#60a5fa'
 		}
 	} satisfies Chart.ChartConfig;
 </script>
@@ -74,33 +76,66 @@
 	</div>
 </div>
 
-<div
-	class="mx-auto my-8 flex w-fit flex-col items-center rounded border-1 border-gray-200 bg-gray-100 px-3 py-2 shadow"
->
-	{#each data.results as result}
-		<h2 class="mt-10 mb-2 font-mono font-bold first:mt-2">#{result.ticket_id} - #{result.title}</h2>
-		<Collapsible.Root>
-			<div class="flex items-center justify-between space-x-4">
-				<h3>Graph</h3>
-				<Collapsible.Trigger
-					class={buttonVariants({
-						variant: 'ghost',
-						size: 'sm',
-						class: 'w-9 p-0'
-					})}><span class="icon-[solar--chart-2-bold] sr-only">Toggle</span></Collapsible.Trigger
-				>
-			</div>
+{#if data.results.length > 0}
+	<div
+		class="mx-auto my-8 flex w-fit flex-col items-center rounded border-1 border-gray-200 bg-gray-100 px-3 py-2 shadow"
+	>
+		{#each data.results as result}
+			<Collapsible.Root
+				bind:open={collapsible[result.ticket_id]}
+				class="mt-10 w-full rounded border-1 p-2 transition duration-4000"
+			>
+				<div class="flex items-center justify-between space-x-4">
+					<h2 class="text-left font-mono font-bold">
+						#{result.ticket_id} - #{result.title}
+					</h2>
+					<Collapsible.Trigger
+						class={buttonVariants({
+							variant: 'ghost',
+							size: 'sm',
+							class: 'w-12 p-2'
+						})}
+					>
+						<span
+							class={[
+								'icon-[solar--alt-arrow-up-linear] scale-150 transition',
+								collapsible[result.ticket_id] && 'rotate-[-180deg]'
+							]}
+						>
+						</span><span class="sr-only">Toggle</span></Collapsible.Trigger
+					>
+				</div>
 
-			<Collapsible.Content>
-				<Chart.Container config={chartConfig} class="min-h-[200px] w-full">
-					<BarChart data={chartData[result.ticket_id]} x="option" y="amount">
-						{#snippet tooltip()}
-							<Chart.Tooltip />
-						{/snippet}
-					</BarChart>
-				</Chart.Container>
-			</Collapsible.Content>
-		</Collapsible.Root>
-		<Separator class="last:hidden" />
-	{/each}
-</div>
+				<Collapsible.Content forceMount>
+					{#snippet child({ props, open })}
+						{#if open}
+							<div transition:slide {...props} class="mt-8 flex flex-row">
+								<Chart.Container config={chartConfig} class="min-h-[200px] w-full flex-1/2">
+									<BarChart
+										data={chartData[result.ticket_id]}
+										x="option"
+										axis="x"
+										series={[{ key: 'amount', color: chartConfig.option.color }]}
+										bandPadding={0.2}
+									/>
+								</Chart.Container>
+								<div class="flex-1/2">
+									{#each new Set(result.estimates.map((e) => e.option).sort()) as opt}
+										<div>
+											<span class="font-bold">{opt}:</span>
+											{#each result.estimates
+												.filter((e) => e.option === opt)
+												.map((e) => e.user_name) as name}
+												{name}<span class="mr-0.5 last:hidden">,</span>
+											{/each}
+										</div>
+									{/each}
+								</div>
+							</div>
+						{/if}
+					{/snippet}
+				</Collapsible.Content>
+			</Collapsible.Root>
+		{/each}
+	</div>
+{/if}
