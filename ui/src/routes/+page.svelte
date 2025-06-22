@@ -8,6 +8,8 @@
 
 	import Ticket from '$lib/components/Ticket.svelte';
 
+	import { toast } from 'svelte-sonner';
+
 	let { data }: PageProps = $props();
 
 	let user_name = $state('nobody');
@@ -17,7 +19,7 @@
 	let API_URL = env.PUBLIC_API_URL ?? 'http://localhost:3000';
 
 	async function submitEstimates() {
-		await fetch(`${API_URL}/ticket/submit_estimates`, {
+		const response = await fetch(`${API_URL}/ticket/submit_estimates`, {
 			method: 'POST',
 			headers: {
 				'Content-Type': 'application/json'
@@ -31,6 +33,10 @@
 				}))
 			})
 		});
+
+		if (response.ok) {
+			toast.success('Estimates submitted!');
+		}
 	}
 </script>
 
