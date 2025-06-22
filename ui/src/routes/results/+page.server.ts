@@ -25,7 +25,7 @@ export const load: PageServerLoad = async ({ cookies }) => {
 };
 
 export const actions = {
-	login: async ({ cookies, request, locals }) => {
+	login: async ({ cookies, request }) => {
 		const API_URL = env.PUBLIC_API_URL ?? 'http://localhost:3000';
 		const data = await request.formData();
 		const secret = data.get('secret')?.toString();

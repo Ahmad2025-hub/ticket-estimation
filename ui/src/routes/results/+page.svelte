@@ -11,7 +11,6 @@
 	import { toast } from 'svelte-sonner';
 	import { TICKET_ESTIMATION_OPTIONS } from '$lib/model/ticket';
 	import { slide } from 'svelte/transition';
-	import Separator from '$lib/components/ui/separator/separator.svelte';
 
 	let { data, form }: PageProps = $props();
 
