@@ -20,10 +20,6 @@ UserName: TypeAlias = str
 NormalizedUserName: TypeAlias = str
 EstimateOption: TypeAlias = int
 
-class Estimate(BaseModel):
-    user_name: UserName
-    option: EstimateOption
-
 class TicketEstimate(BaseModel):
     ticket_id: TicketID
     title: str
@@ -46,6 +42,10 @@ class TicketEstimate(BaseModel):
 
     def set_option(self, estimate_option: EstimateOption):
         self.option = estimate_option
+
+class Estimate(BaseModel):
+    user_name: UserName
+    option: EstimateOption
 
 class TicketSummary(BaseModel):
     ticket_id: TicketID
