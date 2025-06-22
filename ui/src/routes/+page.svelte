@@ -2,6 +2,10 @@
 	import type { PageProps } from './$types';
 	import { env } from '$env/dynamic/public';
 
+	import { Button } from '$lib/components/ui/button/index';
+	import { Label } from '$lib/components/ui/label/index';
+	import { Input } from '$lib/components/ui/input/index';
+
 	import Ticket from '$lib/components/Ticket.svelte';
 
 	let { data }: PageProps = $props();
@@ -30,35 +34,29 @@
 	}
 </script>
 
-<div class="m-auto w-1/2 p-4 text-center">
-	<h1 class="mb-8 text-3xl font-bold">Ticket Estimation</h1>
+<h1 class="mb-16 scroll-m-20 text-4xl font-extrabold tracking-tight lg:text-5xl">
+	Ticket Estimation
+</h1>
 
-	<button
-		onclick={submitEstimates}
-		class="mt-4 rounded border-1 border-green-300 bg-linear-to-b from-green-300/75 to-green-300 px-4 py-2 font-bold shadow hover:from-green-200/75 hover:to-green-200"
-		>Submit Estimates</button
-	>
+<Button onclick={submitEstimates} variant="submit">Submit Estimates</Button>
 
-	<div class="mx-auto my-8 w-fit rounded border-1 border-gray-200 bg-gray-100 px-3 py-2 shadow">
-		<label for="user_name" class="mr-4">Name:</label>
-		<input
-			type="text"
-			id="user_name"
-			bind:value={user_name}
-			class="rounded border-1 border-gray-200 bg-gray-100/25 px-2 py-1"
-		/>
-	</div>
-
-	{#each data.tickets as ticket}
-		{@const rating = ratings[ticket.iid]}
-		{#if rating !== undefined}
-			<Ticket {ticket} bind:rating={ratings[ticket.iid]} />
-		{/if}
-	{/each}
-
-	<button
-		onclick={submitEstimates}
-		class="m-4 rounded border-1 border-green-300 bg-linear-to-b from-green-300/75 to-green-300 px-4 py-2 font-bold shadow hover:from-green-200/75 hover:to-green-200"
-		>Submit Estimates</button
-	>
+<div
+	class="mx-auto my-8 flex w-fit flex-row gap-2 rounded border-1 border-gray-200 bg-gray-100 px-3 py-2 shadow"
+>
+	<Label for="user_name" class="font-bold">Name:</Label>
+	<Input
+		type="text"
+		id="user_name"
+		bind:value={user_name}
+		class="rounded border-1 border-gray-200 bg-gray-100/25 px-2 py-1"
+	/>
 </div>
+
+{#each data.tickets as ticket}
+	{@const rating = ratings[ticket.iid]}
+	{#if rating !== undefined}
+		<Ticket {ticket} bind:rating={ratings[ticket.iid]} />
+	{/if}
+{/each}
+
+<Button onclick={submitEstimates} class="mt-4" variant="submit">Submit Estimates</Button>

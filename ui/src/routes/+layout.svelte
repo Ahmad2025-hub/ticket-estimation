@@ -4,4 +4,6 @@
 	let { children } = $props();
 </script>
 
-{@render children()}
+<div class="m-auto w-1/2 p-4 text-center">
+	{@render children()}
+</div>
