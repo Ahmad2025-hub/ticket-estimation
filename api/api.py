@@ -1,4 +1,4 @@
-from core import ticket as t
+import ticket as t
 
 import os
 

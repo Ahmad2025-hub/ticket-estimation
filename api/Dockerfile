@@ -15,11 +15,7 @@ RUN --mount=type=cache,target=/root/.cache/uv \
     --mount=type=bind,source=pyproject.toml,target=pyproject.toml \
     uv sync --no-install-project --no-dev --frozen
 
-ADD ./api /app/api
-ADD ./core /app/core
-ADD ./.python-version /app/.python-version
-ADD ./pyproject.toml /app/pyproject.toml
-ADD ./uv.lock /app/uv.lock
+ADD . /app
 
 RUN --mount=type=cache,target=/root/.cache/uv \
     uv sync --no-dev --frozen
@@ -28,4 +24,4 @@ ENTRYPOINT []
 
 EXPOSE 3000
 
-CMD ["uv", "run", "api/api.py"]
+CMD ["uv", "run", "api.py"]

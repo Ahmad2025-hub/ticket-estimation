@@ -6,13 +6,6 @@ resolution-markers = [
     "python_full_version < '3.12'",
 ]
 
-[manifest]
-members = [
-    "api",
-    "core",
-    "ticket-estimation",
-]
-
 [[package]]
 name = "annotated-types"
 version = "0.7.0"
@@ -39,16 +32,14 @@ wheels = [
 [[package]]
 name = "api"
 version = "0.1.0"
-source = { virtual = "api" }
+source = { virtual = "." }
 dependencies = [
-    { name = "core" },
     { name = "fastapi" },
     { name = "uvicorn" },
 ]
 
 [package.metadata]
 requires-dist = [
-    { name = "core", editable = "core" },
     { name = "fastapi", specifier = ">=0.115.13" },
     { name = "uvicorn", specifier = ">=0.34.3" },
 ]
@@ -73,17 +64,6 @@ sdist = { url = "https://files.pythonhosted.org/packages/d8/53/6f443c9a4a8358a93
 wheels = [
     { url = "https://files.pythonhosted.org/packages/d1/d6/3965ed04c63042e047cb6a3e6ed1a63a35087b6a609aa3a15ed8ac56c221/colorama-0.4.6-py2.py3-none-any.whl", hash = "sha256:4f1d9991f5acc0ca119f9d443620b77f9d6b33703e51011c16baf57afb285fc6", size = 25335, upload-time = "2022-10-25T02:36:20.889Z" },
 ]
-
-[[package]]
-name = "core"
-version = "0.1.0"
-source = { editable = "core" }
-dependencies = [
-    { name = "pydantic" },
-]
-
-[package.metadata]
-requires-dist = [{ name = "pydantic", specifier = ">=2.11.7" }]
 
 [[package]]
 name = "fastapi"
@@ -217,11 +197,6 @@ sdist = { url = "https://files.pythonhosted.org/packages/ce/20/08dfcd9c983f6a6f4
 wheels = [
     { url = "https://files.pythonhosted.org/packages/8b/0c/9d30a4ebeb6db2b25a841afbb80f6ef9a854fc3b41be131d249a977b4959/starlette-0.46.2-py3-none-any.whl", hash = "sha256:595633ce89f8ffa71a015caed34a5b2dc1c0cdb3f0f1fbd1e69339cf2abeec35", size = 72037, upload-time = "2025-04-13T13:56:16.21Z" },
 ]
-
-[[package]]
-name = "ticket-estimation"
-version = "0.1.0"
-source = { virtual = "." }
 
 [[package]]
 name = "typing-extensions"
