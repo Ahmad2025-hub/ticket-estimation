@@ -36,6 +36,8 @@
 
 		if (response.ok) {
 			toast.success('Estimates submitted!');
+		} else {
+			toast.error(`Error while submitting estimates!`);
 		}
 	}
 </script>

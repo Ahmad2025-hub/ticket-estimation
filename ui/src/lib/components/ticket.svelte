@@ -1,21 +1,8 @@
 <script lang="ts">
-	import type { Ticket } from '$lib/model/ticket';
+	import { type Ticket, TICKET_ESTIMATION_OPTIONS } from '$lib/model/ticket';
 
 	export let ticket: Ticket;
 	export let rating: number | null;
-
-	const TICKET_ESTIMATION_OPTIONS = {
-		0: '<span class="icon-[solar--cup-hot-linear]"></span>',
-		1: '1',
-		2: '2',
-		3: '3',
-		5: '5',
-		8: '8',
-		13: '13',
-		25: '25',
-		50: '50',
-		100: '100'
-	};
 </script>
 
 <div

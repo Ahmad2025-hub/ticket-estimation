@@ -1,5 +1,7 @@
 from core import ticket as t
 
+import os
+
 from fastapi import FastAPI, status, Response
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
@@ -41,19 +43,34 @@ def ticket_submit_estimates(body: SubmitEstimatesBody):
             tickets[est.ticket_id].add_estimate(est.user_name, t.Estimate(user_name=est.user_name, option=opt))
     return Response(status_code=status.HTTP_201_CREATED)
 
+@app.post("/login")
+def login(secret: str | None):
+    if secret == "" or secret != os.environ.get('ESTIMATES_SECRET', ""):
+        return Response(status_code=status.HTTP_401_UNAUTHORIZED)
+    response = Response()
+    response.set_cookie(key="secret", value=secret)
+    return response
+
 @app.get("/ticket/estimates")
-def tickets_get_estimates():
+def tickets_get_estimates(secret: str | None):
+    if secret == "" or secret != os.environ.get('ESTIMATES_SECRET', ""):
+        return Response(status_code=status.HTTP_401_UNAUTHORIZED)
+
     return {
         "tickets": [
             {
                 "ticket_id": ticket.ticket_id,
-                "estimations": list(ticket.estimates.values()),
+                "title": ticket.title,
+                "estimates": list(ticket.estimates.values()),
             } for ticket in tickets.values()
         ]
     }
 
 @app.get("/ticket/{ticket_id}/estimates")
-def ticket_get_estimations(ticket_id: int):
+def ticket_get_estimations(ticket_id: int, secret: str | None):
+    if secret == "" or secret != os.environ.get('ESTIMATES_SECRET', ""):
+        return Response(status_code=status.HTTP_401_UNAUTHORIZED)
+
     if ticket_id not in tickets:
         return {"error": "Ticket not found"}
 
