@@ -4,7 +4,7 @@ services:
   api:
     container_name: api-ticket-estimation
     env_file: .env.api
-    build: .
+    build: api
     environment:
       - PORT=3000
     expose:
@@ -14,12 +14,12 @@ services:
     container_name: ui-ticket-estimation
     build: ui
     environment:
-      - ORIGIN=http//localhost
+      - ORIGIN=http://localhost:3000
       - PUBLIC_API_URL=http://ui:3000
-      - TICKET_PATH=tickets.csv
+      - TICKET_PATH=/app/tickets
     volumes:
       - type: bind
         source: ./tickets.csv
         target: /app/tickets.csv
     ports:
-      - "80:3000"
+      - "3000:3000"
