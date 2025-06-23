@@ -7,7 +7,6 @@ import type { Ticket } from '$lib/model/ticket';
 import { fail } from '@sveltejs/kit';
 import { promises as fs } from 'fs';
 import { parse } from 'csv-parse/sync';
-import { toast } from 'svelte-sonner';
 
 export const load: PageServerLoad = async ({}) => {
 	const ticket_path = env.TICKET_PATH ?? '../tickets';
