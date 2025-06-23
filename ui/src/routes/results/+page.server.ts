@@ -1,6 +1,6 @@
 import type { Actions, PageServerLoad } from './$types';
 import { env } from '$env/dynamic/public';
-import { fail, redirect } from '@sveltejs/kit';
+import { fail } from '@sveltejs/kit';
 
 type TicketSummary = {
 	ticket_id: string;

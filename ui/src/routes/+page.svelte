@@ -1,6 +1,6 @@
 <script lang="ts">
 	import type { PageProps } from './$types';
-	import { env } from '$env/dynamic/public';
+	import { enhance } from '$app/forms';
 
 	import { Button } from '$lib/components/ui/button/index';
 	import { Label } from '$lib/components/ui/label/index';
@@ -10,43 +10,43 @@
 
 	import { toast } from 'svelte-sonner';
 
-	let { data }: PageProps = $props();
+	let { data, form }: PageProps = $props();
 
 	let user_name = $state('nobody');
 
 	let ratings = $state(Object.fromEntries(data.tickets.map((t) => [t.iid, null])));
 
-	let API_URL = env.PUBLIC_API_URL ?? 'http://localhost:3000';
+	let json = $derived(
+		JSON.stringify({
+			estimates: data.tickets.map((t) => ({
+				ticket_id: t.iid,
+				title: t.title,
+				user_name: user_name,
+				option: ratings[t.iid]
+			}))
+		})
+	);
 
-	async function submitEstimates() {
-		const response = await fetch(`${API_URL}/ticket/submit_estimates`, {
-			method: 'POST',
-			headers: {
-				'Content-Type': 'application/json'
-			},
-			body: JSON.stringify({
-				estimates: data.tickets.map((t) => ({
-					ticket_id: t.iid,
-					title: t.title,
-					user_name: user_name,
-					option: ratings[t.iid]
-				}))
-			})
-		});
-
-		if (response.ok) {
-			toast.success('Estimates submitted!');
-		} else {
-			toast.error(`Error while submitting estimates!`);
+	$effect(() => {
+		if (form) {
+			if (form.success) {
+				toast.success('Estimates submitted!');
+			} else {
+				toast.error(`Error while submitting estimates!`);
+			}
 		}
-	}
+	});
 </script>
 
 <h1 class="mb-16 scroll-m-20 text-4xl font-extrabold tracking-tight lg:text-5xl">
 	Ticket Estimation
 </h1>
 
-<Button onclick={submitEstimates} variant="submit">Submit Estimates</Button>
+<form method="POST" use:enhance>
+	<Button type="submit" variant="submit">Submit Estimates</Button>
+	<input type="hidden" name="user_name" value={user_name} />
+	<input type="hidden" name="json" value={json} />
+</form>
 
 <div
 	class="mx-auto my-8 flex w-fit flex-row gap-2 rounded border-1 border-gray-200 bg-gray-100 px-3 py-2 shadow"
@@ -67,4 +67,8 @@
 	{/if}
 {/each}
 
-<Button onclick={submitEstimates} class="mt-4" variant="submit">Submit Estimates</Button>
+<form method="POST">
+	<Button type="submit" class="mt-4" variant="submit">Submit Estimates</Button>
+	<input type="hidden" name="user_name" value={user_name} />
+	<input type="hidden" name="json" value={json} />
+</form>
