@@ -1,5 +1,6 @@
 import type { Actions, PageServerLoad } from './$types';
 import { env } from '$env/dynamic/private';
+import { env as envPub } from '$env/dynamic/public';
 
 import type { Ticket } from '$lib/model/ticket';
 
@@ -21,7 +22,7 @@ export const load: PageServerLoad = async ({}) => {
 
 export const actions = {
 	default: async ({ request }) => {
-		const API_URL = env.PUBLIC_API_URL ?? 'http://localhost:3000';
+		const API_URL = envPub.PUBLIC_API_URL ?? 'http://localhost:3000';
 		const data = await request.formData();
 		const user_name = data.get('user_name')?.toString();
 		const json = data.get('json')?.toString();
