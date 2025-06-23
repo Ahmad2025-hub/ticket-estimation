@@ -3,11 +3,29 @@ import ticket as t
 import os
 
 from fastapi import FastAPI, status, Response
+from fastapi.middleware import Middleware
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 import uvicorn
 
-app = FastAPI()
+origins = [
+    "http://localhost",
+    "http://ui:3000",
+    "http://localhost:3000",
+    "http://localhost:5173",
+]
+
+middleware = [
+    Middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+]
+
+app = FastAPI(middleware=middleware)
 
 tickets: dict[t.TicketID, t.TicketSummary] = dict()
 
@@ -81,21 +99,11 @@ def ticket_get_estimations(ticket_id: int, secret: str | None):
         "estimations": list(ticket.estimates.values())
     }
 
-origins = [
-    "http://localhost",
-    "http://localhost:3000",
-    "http://localhost:5173",
-]
-
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=origins,
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
-)
 
 if __name__ == "__main__":
-    config = uvicorn.Config("api:app", port=os.environ.get('PORT') or 3000, log_level="info")
+    port = os.environ.get('PORT')
+    if port:
+        port = int(port)
+    config = uvicorn.Config("api:app", host="0.0.0.0", port=port or 3000, log_level="info")
     server = uvicorn.Server(config)
     server.run()
