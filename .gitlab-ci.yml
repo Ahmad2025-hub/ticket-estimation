@@ -1,0 +1,21 @@
+stages:
+    - lint
+
+.base_pre-commit:
+  stage: lint
+  interruptible: true
+  image:
+    name: python:3.11
+  before_script:
+    - pip install pre-commit
+    - pre-commit install-hooks
+
+pre-commit_trailing-whitespace:
+  extends: .base_pre-commit
+  script:
+    - pre-commit run trailing-whitespace --all-files
+
+pre-commit_end-of-file-fixer:
+  extends: .base_pre-commit
+  script:
+    - pre-commit run end-of-file-fixer --all-files
