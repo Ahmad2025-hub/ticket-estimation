@@ -12,7 +12,7 @@
 
 	let { data, form }: PageProps = $props();
 
-	let user_name = $state('nobody');
+	let user_name = $state('');
 
 	let ratings = $state(Object.fromEntries(data.tickets.map((t) => [t.iid, null])));
 
@@ -56,6 +56,8 @@
 		type="text"
 		id="user_name"
 		bind:value={user_name}
+		required
+		placeholder="Enter your name"
 		class="rounded border-1 border-gray-200 bg-gray-100/25 px-2 py-1"
 	/>
 </div>
