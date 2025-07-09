@@ -52,6 +52,18 @@
 			color: '#2563eb'
 		}
 	} satisfies Chart.ChartConfig;
+
+	function toggleCollapsibles() {
+		if (Object.values(collapsible).some((b) => !b)) {
+			for (const key in collapsible) {
+				collapsible[key] = true;
+			}
+		} else {
+			for (const key in collapsible) {
+				collapsible[key] = false;
+			}
+		}
+	}
 </script>
 
 <h1 class="scroll-m-20 text-4xl font-extrabold tracking-tight lg:text-5xl">Estimation Results</h1>
@@ -79,6 +91,11 @@
 	<div
 		class="mx-auto my-8 flex w-fit flex-col items-center rounded border-1 border-gray-200 bg-gray-100 px-3 py-2 shadow"
 	>
+		<Button
+			class="ml-auto bg-gray-100/80 hover:bg-gray-200"
+			variant="outline"
+			onclick={toggleCollapsibles}>Toggle all</Button
+		>
 		{#each data.results as result}
 			<Collapsible.Root
 				bind:open={collapsible[result.ticket_id]}
